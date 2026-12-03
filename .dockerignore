@@ -1,0 +1,14 @@
+**
+!requirements.txt
+!requirements.hosting.txt
+!hosted_server.py
+!server.py
+!http_encoding.py
+!export_png.py
+!engine.py
+!image_input.py
+!reconcile.py
+!setup_model.py
+!static/
+!static/**
+!Dockerfile

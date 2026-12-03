@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4f2">
+  <meta name="description" content="Remove a photo background locally, inspect the edges, and export a transparent PNG at full resolution.">
+  <meta property="og:title" content="Cutout Bench | Local background remover">
+  <meta property="og:description" content="Remove a photo background locally and export a transparent PNG.">
+  <meta property="og:image" content="/citrus.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Cutout Bench | Local background remover</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="/citrus.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/vendor/lenis.min.js" defer></script>
+  <script src="/page-transition.js" defer></script>
+  <script src="/motion.js" defer></script>
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to editor</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="/" aria-label="Cutout Bench home"><span class="brand-mark" aria-hidden="true"></span>Cutout Bench</a>
+      <div class="mast-actions">
+        <span class="local-indicator"><i></i>Runs on your computer</span>
+        <a class="guide-back" href="/guide.html">How it works</a>
+        <button class="help-button" id="help-open" type="button" aria-label="Workspace help" title="Workspace help">Help</button>
+      </div>
+    </div>
+  </header>
+  <main class="workspace" id="workspace">
+    <div class="intro">
+      <div>
+        <h1 id="workspace-title">Background out, <em>subject in</em></h1>
+        <p id="workspace-description">Remove a background, inspect the edges, and save a transparent PNG.</p>
+      </div>
+      <input type="file" id="file-picker" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+      <button type="button" class="open-button" id="open-image"><span aria-hidden="true">+</span> Open image</button>
+    </div>
+    <div class="layout">
+      <section class="viewer panel" aria-label="Image preview">
+        <div class="viewer-head">
+          <div class="file-label"><span class="file-icon" aria-hidden="true"></span><strong id="file-name">citrus.jpg</strong><span id="sample-tag" class="sample-tag">Sample</span></div>
+          <div class="file-spec"><span class="size" id="dimensions">1280 × 856</span><span id="view-state">Original</span></div>
+        </div>
+        <div class="stage" id="stage" data-mode="original" data-bg="grid">
+          <div class="image-frame" id="image-frame">
+            <div class="pane result-pane"><img id="result" width="1280" height="856" alt="Subject with the background removed" draggable="false" hidden></div>
+            <div class="pane source-pane"><img id="original" src="/citrus.jpg" width="1280" height="856" fetchpriority="high" alt="Whole and sliced oranges on a sage green background" draggable="false"></div>
+            <div class="pane matte-pane" aria-hidden="true"><img id="matte-proof" width="1280" height="856" alt="" draggable="false" hidden></div>
+            <span class="stage-label stage-label-original" aria-hidden="true">Original</span>
+            <span class="stage-label stage-label-matte" aria-hidden="true">Matte</span>
+            <span class="stage-label stage-label-result" aria-hidden="true">Cutout</span>
+            <div class="split" aria-hidden="true"><span></span></div>
+            <span class="inspection-mark" id="inspection-mark" aria-hidden="true" hidden></span>
+            <input type="range" class="compare-slider" id="comparison" min="0" max="100" value="50" aria-label="Opacity inspection strip position" aria-valuetext="50 percent across the image" hidden>
+          </div>
+          <div class="busy" id="busy" hidden><span class="spinner"></span>Processing image</div>
+        </div>
+        <div class="status-bar">
+          <div id="status" role="status" aria-live="polite" aria-atomic="true">Sample image loaded.</div>
+          <button type="button" id="restore-sample" hidden><img src="/citrus-thumb.webp" width="25" height="20" alt="">Load sample</button>
+        </div>
+        <div class="viewer-foot">
+          <div class="view-modes" role="group" aria-label="Preview mode">
+            <button type="button" data-mode="original" aria-pressed="true">Original</button>
+            <button type="button" data-mode="compare" aria-pressed="false" disabled>Compare</button>
+            <button type="button" data-mode="cutout" aria-pressed="false" disabled>Cutout</button>
+            <button type="button" data-mode="mask" aria-pressed="false" disabled>Matte</button>
+          </div>
+          <button class="zoom-button" type="button" id="zoom" aria-pressed="false" title="View the image at its original pixel size">100% pixels</button>
+          <div class="swatches" role="group" aria-label="Preview background">
+            <button class="swatch checker" type="button" data-bg="grid" aria-label="Checkerboard preview background" aria-pressed="true" title="Checkerboard" disabled></button>
+            <button class="swatch white" type="button" data-bg="white" aria-label="White preview background" aria-pressed="false" title="White" disabled></button>
+            <button class="swatch black" type="button" data-bg="black" aria-label="Dark preview background" aria-pressed="false" title="Dark" disabled></button>
+          </div>
+        </div>
+        <div class="mobile-export"><a class="download-button" id="mobile-download" aria-disabled="true" tabindex="-1"><span class="download-icon" aria-hidden="true"></span>Download PNG</a></div>
+      </section>
+      <aside class="controls panel" aria-label="Processing and export controls">
+        <div class="controls-title"><h2>Process &amp; export</h2></div>
+        <div class="control-section">
+          <h3>Processing</h3>
+          <label class="model-line" for="model">Model
+            <select id="model" aria-describedby="model-note"><option value="fast">Fast</option><option value="detail">Fine detail</option></select>
+          </label>
+          <label class="toggle-line" for="refine"><span>Refine edges</span><input type="checkbox" role="switch" id="refine" aria-label="Refine edges" checked><span class="toggle" aria-hidden="true"></span></label>
+          <p id="model-note" aria-live="polite">Fast uses a 4.6 MB model installed on this computer. A quick first pass for many photographs.</p>
+          <button type="button" class="process-button" id="process">Remove background</button>
+        </div>
+        <div class="control-section export-section">
+          <h3>Export</h3>
+          <dl>
+            <div><dt>Format</dt><dd>PNG</dd></div>
+            <div><dt>Background</dt><dd>Transparent</dd></div>
+            <div><dt>Resolution</dt><dd id="export-resolution">1280 × 856</dd></div>
+          </dl>
+          <a class="download-button" id="download" aria-disabled="true" tabindex="-1"><span class="download-icon" aria-hidden="true"></span>Download PNG</a>
+        </div>
+        <button type="button" class="drop-zone" id="drop-zone">
+          <span class="drop-icon" aria-hidden="true">+</span>
+          <strong>Drop an image here</strong>
+          <span>or paste from your clipboard</span>
+        </button>
+      </aside>
+    </div>
+  </main>
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="dialog-head"><h2 id="help-title">Workspace help</h2><button type="button" id="help-close" aria-label="Close help">×</button></div>
+    <p>Open, drop, or paste a still PNG, JPEG, or WebP image up to 20 MiB and 16 megapixels. Processing runs on the computer hosting this workspace.</p>
+    <p>Drag the strip, or focus it and use the arrow keys, to compare the original, matte, and cutout together. Choose a background swatch or select Matte for a full opacity view. Select 100% pixels to inspect original pixel size, then select it again to fit. Downloads always preserve transparency.</p>
+    <h3>Sample photograph</h3>
+    <p>“Orange-Fruit-Pieces” by Evan-Amos. The sample was resized and composited on a sage backdrop. The photograph and its adaptations are licensed under CC BY-SA 3.0. <a href="https://commons.wikimedia.org/wiki/File:Orange-Fruit-Pieces.jpg" target="_blank" rel="noopener noreferrer">Source</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">License</a></p>
+  </dialog>
+</body>
+</html>
