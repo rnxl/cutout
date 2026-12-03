@@ -212,14 +212,11 @@ class HostedServerTests(unittest.TestCase):
             self.assertIn("uploaded to this server", text)
             self.assertIn("processing in memory", text)
             self.assertIn("does not save uploaded photos", text)
-        self.assertIn(b'<option value="detail" disabled>', self.client.get("/", base_url=ORIGIN).data)
         self.assertNotIn(b"local server", self.client.get("/studio.js", base_url=ORIGIN).data)
         self.assertNotIn(b"installed on this computer", self.client.get("/", base_url=ORIGIN).data)
         script = self.client.get("/studio.js", base_url=ORIGIN).data
         self.assertNotIn(b"installed on this computer", script)
-        self.assertIn(b"installed on this server", script)
         detail = hosted.create_app({"CUTOUT_PUBLIC_ORIGIN": ORIGIN, "CUTOUT_ENABLE_DETAIL": "1"}).test_client()
-        self.assertNotIn(b'<option value="detail" disabled>', detail.get("/", base_url=ORIGIN).data)
         with patch.object(hosted, "remove_background", wraps=fake_cutout) as remover:
             response = detail.post("/api/cutout?model=detail", base_url=ORIGIN, data=png(),
                                    content_type="image/png", headers={"Origin": ORIGIN})

@@ -1,48 +1,31 @@
 # Verification
 
-Cutout now opens with a simple upload, drop or paste flow. A valid file starts
-processing automatically, and the result opens with PNG download first. Model
-and refinement settings remain available inside Options. This replaces the
-earlier editor-first design; its old score is not carried forward.
+The current interface was simplified again on 3 December 2026 at the user's
+request. How it works, Help, examples, inspection tools and the options sidebar
+were removed from the app. It now exposes back, add/paste, Copy image and
+Download PNG. The earlier design review describes a superseded interface and
+is not a score for this version.
 
-On 3 December 2026, a fresh independent critic assessed all **118 current
-screenshots** across upload, guide, real 404 and actual image workflows.
-This is a rubric-based estimate, not an Awwwards award or affiliation.
+All **37 Python tests pass** after the interface and hosted-copy changes.
+Desktop and phone browser workflows exercised actual API processing and PNG
+download, file selection, page-wide drop, add another, paste another, back reset,
+cancelled processing, invalid/oversized/multiple-file recovery and reduced motion.
+Both 390px and 320px phone widths have no horizontal overflow. Upload and result
+states have zero axe violations and zero incomplete contrast checks. Browser
+page errors are empty.
 
-| Area | Score |
-| --- | ---: |
-| Design | 7.7 |
-| Usability | 8.2 |
-| Creativity | 7.4 |
-| Content | 8.2 |
-| Semantics/SEO | 8.0 local |
-| Animations/Transitions | 8.0 |
-| Accessibility | 8.1 |
-| WPO | 8.3 |
-| Responsive Design | 8.1 |
-| Markup/Meta-data | 8.0 local |
+Copy image passes the actual engine PNG blob to a native ClipboardItem. A mocked
+browser clipboard write captured bytes identical to the downloaded PNG. Success,
+denied permission and unavailable API paths passed. Paste used a ClipboardItem
+read fixture and synthetic keyboard ClipboardEvent. The OS clipboard was left
+untouched; these fixtures do not establish a native OS paste round trip.
 
-Weighted critic overall: **7.84**. Eight areas reach 8.0 for the local app;
-Design and Creativity remain below the requested threshold. Public SEO and
-social-crawler behavior are unscored because no public service is deployed.
-GitHub publication does not establish a public application deployment.
-See the [independent scorecard](evaluation/2026-12-03/rebrand-review.md) for
-evidence, calibration limits and concrete remaining refinements.
+The actual sample download is 1280 × 856 RGBA with transparent and opaque pixels,
+751,517 bytes. No model or inference changes were made in this interface pass.
+The hosting archive retains the prepared Flask/Waitress CPU entrypoint; Docker
+and public HTTPS deployment remain unverified.
 
-Throttled phone LCP was 1,280 ms for upload, 1,376 ms for the guide and 604 ms
-for the 404. CLS was 0.022, 0 and 0.001. All page reports have zero axe
-violations, visible keyboard focus, no overflow or undersized targets, and
-complete reduced motion. The HTML audit has zero FAIL and WARN findings.
-These are synthetic local checks, not physical-device field evidence.
-
-All **37 Python tests pass**. Browser checks exercised file selection, drops
-outside the upload panel, automatic API processing, invalid/oversized/multiple
-file recovery, example/edge inspection and actual desktop/phone PNG downloads.
-Keyboard paste used a synthetic ClipboardEvent; Paste image used a mocked
-ClipboardItem read and denied-access fallback. The OS clipboard was untouched.
-
-The sample PNG is 1280 × 856, 751,517 bytes. The model and inference algorithm
-were unchanged by this rebrand. The extracted renamed hosting archive passed
-its actual Waitress/Fast-model smoke check on Windows. Docker and a public
-HTTPS deployment remain unverified. See [HOSTING.md](HOSTING.md) and the
-[dated verification report](evaluation/2026-12-03/rebrand.md).
+See the [current functional report](evaluation/2026-12-03/simple-flow.md) and the
+[historical independent review](evaluation/2026-12-03/rebrand-review.md).
+The current interface has not been given a fresh visual jury score; no all-8
+claim is made for it.

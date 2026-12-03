@@ -196,6 +196,8 @@ def create_app(environ=None):
         }
         for before, after in replacements.items():
             text = text.replace(before, after)
+        text = text.replace('<p class="privacy-note">Processed on this server</p>',
+                            f'<p class="privacy-note">Processed on this server. {_PRIVACY}</p>')
         if not detail:
             text = text.replace('<option value="detail">Fine detail</option>',
                                 '<option value="detail" disabled>Fine detail (unavailable)</option>')
