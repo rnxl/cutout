@@ -3,8 +3,18 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let scroll = null;
   let tick = null;
+  let resultTween = null;
+
+  function finishResult() {
+    const previous = resultTween;
+    resultTween = null;
+    previous?.kill();
+    document.getElementById('stage')?.removeAttribute('data-revealing');
+    document.getElementById('image-frame')?.style.removeProperty('--reveal');
+  }
 
   function stop() {
+    finishResult();
     if (tick && window.gsap) window.gsap.ticker.remove(tick);
     tick = null;
     scroll?.destroy();
@@ -23,9 +33,14 @@
   }
 
   window.CutoutMotion = {
+    cancelResult: finishResult,
     resultReady() {
+      finishResult();
       if (!reduced.matches && window.gsap) {
-        gsap.fromTo('#result', {opacity:0.8}, {opacity:1, duration:0.2, ease:'power2.out', overwrite:true});
+        const stage = document.getElementById('stage');
+        const frame = document.getElementById('image-frame');
+        stage.setAttribute('data-revealing','true');
+        resultTween = gsap.fromTo(frame, {'--reveal':'104%'}, {'--reveal':'-4%',duration:0.4,ease:'power2.inOut',overwrite:true,onComplete:finishResult});
       }
     },
   };

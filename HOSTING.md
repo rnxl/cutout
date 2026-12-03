@@ -1,4 +1,4 @@
-# Host Cutout Bench
+# Host Cutout
 
 This package runs the existing Python image engine behind Flask and Waitress on
 Windows or Linux. It is prepared for deployment; no hosting account, public
@@ -33,8 +33,8 @@ $env:CUTOUT_ENABLE_DETAIL = "1"
 Build from this directory on a machine with Docker installed:
 
 ```powershell
-docker build -t cutout-bench:fast .
-docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8080:8080 cutout-bench:fast
+docker build -t cutout:fast .
+docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8080:8080 cutout:fast
 ```
 
 Open <http://127.0.0.1:8080/>. This is a local container check. The image downloads
@@ -42,8 +42,8 @@ the compact model during the build and verifies its expected length and SHA-256
 using `setup_model.py`. A Fine detail image includes both required models:
 
 ```powershell
-docker build --build-arg INCLUDE_DETAIL=1 -t cutout-bench:detail .
-docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -e CUTOUT_ENABLE_DETAIL=1 -p 127.0.0.1:8080:8080 cutout-bench:detail
+docker build --build-arg INCLUDE_DETAIL=1 -t cutout:detail .
+docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -e CUTOUT_ENABLE_DETAIL=1 -p 127.0.0.1:8080:8080 cutout:detail
 ```
 
 The container runs as UID/GID 10001, has no privileged port, and needs no writable
@@ -83,7 +83,7 @@ For the built container behind an HTTPS ingress, supply that same real origin:
 
 ```powershell
 $env:CUTOUT_PUBLIC_ORIGIN = Read-Host "Paste the service's real HTTPS origin, without a trailing slash"
-docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8080:8080 -e CUTOUT_PUBLIC_ORIGIN -e CUTOUT_INDEXING=0 cutout-bench:fast
+docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8080:8080 -e CUTOUT_PUBLIC_ORIGIN -e CUTOUT_INDEXING=0 cutout:fast
 ```
 
 A managed container host should set these environment variables in its service

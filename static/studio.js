@@ -29,6 +29,22 @@ let dragDepth = 0;
 function message(text, isError = false) {
   status.textContent = text;
   status.dataset.error = String(isError);
+  get("feedback").hidden = !text;
+}
+
+function showEditor() {
+  document.body.dataset.screen = "editor";
+  get("upload-panel").hidden = true;
+  get("try-sample").hidden = true;
+  get("editor").hidden = false;
+  get("open-image").hidden = false;
+  get("viewer-feedback").append(get("feedback"));
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+function headline(title, description) {
+  get("workspace-title").textContent = title;
+  get("workspace-description").textContent = description;
 }
 
 function discard(url) {
@@ -36,6 +52,7 @@ function discard(url) {
 }
 
 function setMode(mode) {
+  window.CutoutMotion?.cancelResult();
   if (!rendered) mode = "original";
   stage.dataset.mode = mode;
   get("view-state").textContent = {original:"Original",compare:"Comparison",cutout:"Cutout",mask:"Matte"}[mode];
@@ -91,8 +108,10 @@ function beginSelection() {
 function showSource(source) {
   const previous = current.url;
   current = source;
-  get("workspace-title").innerHTML = 'Background out, <em>subject in</em>';
-  get("workspace-description").textContent = "Remove a background, inspect the edges, and save a transparent PNG.";
+  showEditor();
+  headline("Removing the background", "Your transparent PNG will be ready here.");
+  get("workspace-title").tabIndex = -1;
+  get("workspace-title").focus({preventScroll:true});
   clearResult();
   original.src = source.url;
   original.alt = source.sample ? "Whole and sliced oranges on a sage green background" : "Original uploaded image";
@@ -161,6 +180,7 @@ function describeModel() {
 
 function inspectSampleEdge() {
   if (!current.sample || new URLSearchParams(location.search).get("inspect") !== "rind") return;
+  setMode("compare");
   get("workspace-title").innerHTML = 'One edge, <em>three views</em>';
   get("workspace-description").textContent = "Follow the marked rind through the photograph, opacity, and cutout. Move the strip to read its boundary.";
   slider.value = String(244 / sample.width * 100);
@@ -255,6 +275,7 @@ async function runCutout() {
   const started = performance.now();
   active = controller;
   clearResult();
+  headline("Removing the background", "Your transparent PNG will be ready here.");
   message(model.value === "detail" ? "Processing with the fine-detail model…" : "Removing the background…");
   let url;
   try {
@@ -283,15 +304,18 @@ async function runCutout() {
     matteProof.hidden = false;
     url = null;
     result.hidden = false;
-    setMode("compare");
+    setMode("cutout");
     document.dispatchEvent(new Event("cutout:ready"));
     window.CutoutMotion?.resultReady();
     const elapsed = ((performance.now() - started) / 1000).toFixed(1);
-    message(`Cutout ready in ${elapsed}s. Drag the strip to inspect the original, matte, and cutout.`);
+    headline("Background removed", "Download your transparent PNG at full resolution.");
+    message(`Ready in ${elapsed}s. Choose Compare if you’d like a closer look.`);
     inspectSampleEdge();
   } catch (error) {
     if (active !== controller) return;
     const detail = error instanceof TypeError ? "The local server could not be reached. Check that it is running and try again." : error.message;
+    headline("Let’s try that again", "Try another image, or adjust the options and run it again.");
+    get("advanced-options").open = true;
     message(detail, true);
   } finally {
     discard(url);
@@ -304,15 +328,18 @@ async function runCutout() {
 
 async function loadSample() {
   const ticket = beginSelection();
+  model.value = "fast";
+  refine.checked = true;
+  describeModel();
   showSource(sample);
-  message("Sample image loaded.");
-  if (!refine.checked || model.value !== "fast") return;
+  message("Opening the example…");
   // Bundle the engine's PNG for this photograph so opening the editor is instant.
   const sampleResult = "/citrus-cutout.png";
   const samplePreview = "/citrus-preview.webp";
   try {
     await imageAt(samplePreview);
   } catch {
+    if (ticket === selection && !active) await runCutout();
     return;
   }
   if (ticket !== selection || active || rendered || !refine.checked || model.value !== "fast") return;
@@ -324,12 +351,34 @@ async function loadSample() {
   setMode("compare");
   document.dispatchEvent(new Event("cutout:ready"));
   updateControls();
-  message("Sample preview. Drag the strip to inspect the original, matte, and cutout.");
+  headline("Background removed", "Try the example, or upload your own image.");
+  message("Example image. Drag the strip to compare the original, matte, and cutout.");
   inspectSampleEdge();
 }
 
 get("open-image").addEventListener("click", () => picker.click());
-get("drop-zone").addEventListener("click", () => picker.click());
+get("upload-image").addEventListener("click", () => picker.click());
+get("try-sample").addEventListener("click", loadSample);
+get("paste-image").addEventListener("click", async () => {
+  const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘V" : "Ctrl+V";
+  if (!navigator.clipboard?.read) {
+    message(`Press ${shortcut} to paste an image, or use Upload image.`);
+    return;
+  }
+  try {
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      const type = item.types.find(type => ["image/png", "image/jpeg", "image/webp"].includes(type));
+      if (!type) continue;
+      const blob = await item.getType(type);
+      await selectFile(new File([blob], "pasted-image." + (type === "image/jpeg" ? "jpg" : type.split("/")[1]), {type}));
+      return;
+    }
+    message("Copy an image first, then paste it here.", true);
+  } catch {
+    message(`Press ${shortcut} to paste an image, or use Upload image.`);
+  }
+});
 picker.addEventListener("change", () => {
   selectFile(picker.files[0]);
   picker.value = "";
@@ -344,6 +393,7 @@ for (const setting of [model, refine]) {
 }
 slider.addEventListener("input", setSplit);
 zoom.addEventListener("click", () => {
+  window.CutoutMotion?.cancelResult();
   const actual = stage.dataset.zoom !== "actual";
   setZoom(actual);
   message(actual ? "Viewing at original pixel size. Scroll to inspect the image." : "Image fitted to the preview.");
@@ -366,6 +416,10 @@ window.addEventListener("paste", (event) => {
 function handlesFiles(event) {
   return Array.from(event.dataTransfer?.types || []).includes("Files");
 }
+function resetDrag() {
+  dragDepth = 0;
+  document.body.classList.remove("drag-active");
+}
 window.addEventListener("dragenter", (event) => {
   if (!handlesFiles(event)) return;
   event.preventDefault();
@@ -373,19 +427,36 @@ window.addEventListener("dragenter", (event) => {
   document.body.classList.add("drag-active");
 });
 window.addEventListener("dragover", (event) => {
-  if (handlesFiles(event)) { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; }
+  if (handlesFiles(event)) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    document.body.classList.add("drag-active");
+  }
 });
 window.addEventListener("dragleave", (event) => {
-  if (!handlesFiles(event)) return;
-  if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("drag-active"); }
+  if (!document.body.classList.contains("drag-active")) return;
+  if (--dragDepth <= 0 || (event.relatedTarget === null && (event.clientX <= 0 || event.clientY <= 0 || event.clientX >= innerWidth || event.clientY >= innerHeight))) resetDrag();
 });
 window.addEventListener("drop", (event) => {
-  if (!handlesFiles(event)) return;
+  if (!handlesFiles(event)) {
+    if (Array.from(event.dataTransfer?.types || []).includes("text/uri-list")) {
+      event.preventDefault();
+      resetDrag();
+      message("Drop an image file, or use Upload image.", true);
+    }
+    return;
+  }
   event.preventDefault();
-  dragDepth = 0;
-  document.body.classList.remove("drag-active");
+  resetDrag();
+  if (event.dataTransfer.files.length !== 1) {
+    message("Drop one image at a time, or use Upload image.", true);
+    return;
+  }
   selectFile(event.dataTransfer.files[0]);
 });
+window.addEventListener("dragend", resetDrag);
+window.addEventListener("blur", resetDrag);
+document.addEventListener("visibilitychange", () => { if (document.hidden) resetDrag(); });
 get("help-open").addEventListener("click", () => get("help").showModal());
 get("help-close").addEventListener("click", () => get("help").close());
-loadSample();
+if (new URLSearchParams(location.search).get("inspect") === "rind") loadSample();

@@ -46,7 +46,7 @@ def decode_image(body):
 
 
 class EditorHandler(BaseHTTPRequestHandler):
-    server_version = "CutoutBench/1"
+    server_version = "Cutout/1"
     timeout = 30
 
     def respond(self, status, body, content_type):
@@ -169,7 +169,7 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), EditorHandler) as server:
-        print(f"Cutout Bench is ready at http://127.0.0.1:{server.server_port}/", flush=True)
+        print(f"Cutout is ready at http://127.0.0.1:{server.server_port}/", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

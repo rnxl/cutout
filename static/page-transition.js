@@ -2,11 +2,12 @@
 (() => {
   if (!window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function proof() {
-    const original = document.querySelector('#original, #proof-original img');
-    const cutout = document.querySelector('#result, #proof-cutout img');
+    const entry = document.body.dataset.screen === 'upload';
+    const original = document.querySelector(entry ? '.example-original' : '#original, #proof-original img');
+    const cutout = document.querySelector(entry ? '.example-cutout' : '#result, #proof-cutout img');
     if (!original?.complete || !original.naturalWidth) return null;
     const ready = cutout?.complete && !cutout.hidden && cutout.naturalWidth;
-    const sourceFrame = document.querySelector('#image-frame') || original.parentElement;
+    const sourceFrame = entry ? document.querySelector('.example-proof') : document.querySelector('#image-frame') || original.parentElement;
     const rect = sourceFrame.getBoundingClientRect();
     const width = Math.min(rect.width, innerWidth - 32, 640);
     const height = width * original.naturalHeight / original.naturalWidth;
@@ -50,7 +51,12 @@
     };
     refresh();
     document.addEventListener('cutout:ready', refresh);
-    element.cleanup = () => document.removeEventListener('cutout:ready', refresh);
+    const images = [...document.querySelectorAll('#original, #result, #proof-original img, #proof-cutout img, .example-original, .example-cutout')];
+    images.forEach(image => image.addEventListener('load', refresh));
+    element.cleanup = () => {
+      document.removeEventListener('cutout:ready', refresh);
+      images.forEach(image => image.removeEventListener('load', refresh));
+    };
     document.body.append(element);
     return element;
   }

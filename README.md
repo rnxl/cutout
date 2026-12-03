@@ -1,12 +1,22 @@
-# Cutout Bench
+# Cutout
 
-A local background remover for still PNG, JPEG, and WebP images. Open, drop, or paste a photo, remove its background, inspect the edges on light and dark swatches, and download a transparent PNG at the photo's displayed dimensions. Uploads stay in memory on the loopback server. The input limit is 20 MiB and 16 megapixels.
+Drop an image, upload it, or paste it. Cutout removes the background automatically
+and gives you a transparent PNG at the photo's displayed dimensions. The opening
+screen focuses on upload; the result opens in Cutout view with download first.
+Model selection and refinement live under **Options**. Uploads stay in memory
+on the loopback server. The input limit is 20 MiB and 16 megapixels.
+
+File drops work across the app page, including outside the upload panel. A
+full-page cue appears during a file drag and clears when it leaves or is
+dropped. The **Paste image** action uses the browser clipboard API; keyboard
+paste also works, with an upload/keyboard fallback if clipboard access is denied.
+**Try an example** opens the actual citrus comparison on demand.
 
 The light-table editor includes a movable comparison, a white-on-black **Matte**
 view of the actual result alpha, and **100% pixels** for original-pixel inspection.
 The comparison strip reveals original, matte, and cutout together. It uses the
 same result image for both cutout and matte, so the views stay aligned.
-The phone layout places a synchronized download action beside the preview.
+The phone layout places download immediately after the preview and status, before inspection controls.
 The [workspace guide](http://127.0.0.1:8765/guide.html) explains model selection
 and the original, cutout, and matte views.
 
@@ -41,7 +51,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe server.py
 ```
 
-Open [Cutout Bench](http://127.0.0.1:8765/). With the dependencies and model installed, only the last command is needed. Use Ctrl+C in the server terminal to stop it. To choose another port, pass `--port 8766`.
+Open [Cutout](http://127.0.0.1:8765/). With the dependencies and model installed, only the last command is needed. Use Ctrl+C in the server terminal to stop it. To choose another port, pass `--port 8766`.
 
 ## Prepare public hosting
 

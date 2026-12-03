@@ -1,4 +1,4 @@
-"""Bounded, in-memory Flask/Waitress entrypoint for a hosted Cutout Bench."""
+"""Bounded, in-memory Flask/Waitress entrypoint for a hosted Cutout."""
 
 import html
 import io
@@ -95,7 +95,7 @@ def waitress_options(app, environ=None):
         clear_untrusted_proxy_headers=True,
         expose_tracebacks=False,
         log_socket_errors=False,
-        ident="CutoutBench",
+        ident="Cutout",
     )
 
 
@@ -317,7 +317,7 @@ def main():
     from waitress import serve
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     app = create_app()
-    logging.info("Starting Cutout Bench; indexing %s.", "enabled" if app.config["INDEXING"] else "disabled")
+    logging.info("Starting Cutout; indexing %s.", "enabled" if app.config["INDEXING"] else "disabled")
     serve(app, **waitress_options(app))
 
 
