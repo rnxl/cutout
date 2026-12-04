@@ -45,7 +45,7 @@ async function shards(file,label){
 if(path.dirname(dist)!==root||path.basename(dist)!=='dist')throw Error('Invalid build target');
 await rm(dist,{recursive:true,force:true});
 await mkdir(path.join(dist,'assets'),{recursive:true});await mkdir(path.join(dist,'runtime'),{recursive:true});await mkdir(path.join(dist,'licenses'),{recursive:true});
-for(const name of ['index.html','app.css','favicon.svg','citrus.jpg'])await copyFile(path.join(root,'static',name),path.join(dist,name));
+for(const name of ['index.html','app.css','favicon.svg'])await copyFile(path.join(root,'static',name),path.join(dist,name));
 await mkdir(path.join(dist,'fonts'),{recursive:true});
 for(const name of await readdir(path.join(root,'static/fonts')))await copyFile(path.join(root,'static/fonts',name),path.join(dist,'fonts',name));
 const common={bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,legalComments:'linked',conditions:['onnxruntime-web-use-extern-wasm']};

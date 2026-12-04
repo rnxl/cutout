@@ -1,4 +1,4 @@
-// Conservative agreement check from the Python engine: restore a substantial
+// Conservative agreement check: restore a substantial
 // connected piece only when both silhouettes and adjacent foreground colors agree.
 function morphology(input,w,h,radius,erode=false){
  const temp=new Uint8Array(w*h),out=new Uint8Array(w*h);
