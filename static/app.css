@@ -1,6 +1,6 @@
-@font-face{font-family:Plex;src:url('/fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Plex;src:url('/fonts/plex-sans-500.woff2') format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:Plex;src:url('/fonts/plex-sans-600.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Plex;src:url('./fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url('./fonts/plex-sans-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Plex;src:url('./fonts/plex-sans-600.woff2') format('woff2');font-weight:600;font-display:swap}
 :root{color-scheme:light;font-family:Plex,'Segoe UI',sans-serif;color:#252525;background:#fff;font-size:16px}
 *{box-sizing:border-box}body{margin:0;min-width:280px}h1,p{margin:0}button,a,input{font:inherit}button{cursor:pointer}button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{cursor:default}a{color:inherit}[hidden]{display:none!important}
 button:focus-visible,a:focus-visible{outline:3px solid #286cbd;outline-offset:4px}#workspace:focus{outline:none}

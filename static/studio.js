@@ -1,4 +1,4 @@
-import {removeBackground} from "/engine-client.js";
+import {removeBackground} from "./engine-client.js";
 "use strict";
 const get = id => document.getElementById(id);
 const picker = get("file-picker");

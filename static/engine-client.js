@@ -4,7 +4,7 @@ let serial=0;
 function clearWorkers(){for(const worker of workers.values())worker.terminate();workers.clear();}
 function getWorker(key){
   if(workers.has(key))return workers.get(key);
-  const worker=new Worker('/engine-worker.js',{type:'module'});workers.set(key,worker);
+  const worker=new Worker(new URL('./engine-worker.js',import.meta.url),{type:'module'});workers.set(key,worker);
   worker.onmessage=({data})=>{
     if(!active||data.id!==active.id||active.workerKey!==key)return;
     if(data.type==='progress'){active.onProgress?.(data.text);return;}

@@ -6,19 +6,21 @@ let loading=null;
 let attemptedRuntime=null;
 const now=()=>performance.now();
 const hex=bytes=>[...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
-async function manifest(){return manifestPromise??=fetch('/engine-manifest.json').then(r=>{if(!r.ok)throw Error('The engine files are unavailable. Reload and try again.');return r.json();});}
+const assetURL=path=>new URL(path,import.meta.url).href;
+async function manifest(){return manifestPromise??=fetch(assetURL('./engine-manifest.json')).then(r=>{if(!r.ok)throw Error('The engine files are unavailable. Reload and try again.');return r.json();});}
 async function loadAsset(spec,progress){
  const all=new Uint8Array(spec.bytes);let done=0;
  let cache=null;try{cache=await caches.open('cutout-engine-v2');}catch{}
  for(const part of spec.parts){
-  let response=null;try{response=await cache?.match(part.url);}catch{}
+  const url=assetURL(part.url);
+  let response=null;try{response=await cache?.match(url);}catch{}
   let bytes=response?new Uint8Array(await response.arrayBuffer()):null;
-  if(bytes&&(bytes.length!==(part.downloadBytes||part.bytes)||hex(await crypto.subtle.digest('SHA-256',bytes))!==(part.downloadSha256||part.sha256))){try{await cache?.delete(part.url);}catch{}bytes=null;}
+  if(bytes&&(bytes.length!==(part.downloadBytes||part.bytes)||hex(await crypto.subtle.digest('SHA-256',bytes))!==(part.downloadSha256||part.sha256))){try{await cache?.delete(url);}catch{}bytes=null;}
   if(!bytes){
-   response=await fetch(part.url);if(!response.ok)throw Error('The engine download was interrupted. Try again.');
+   response=await fetch(url);if(!response.ok)throw Error('The engine download was interrupted. Try again.');
    bytes=new Uint8Array(await response.arrayBuffer());
    if(bytes.length!==(part.downloadBytes||part.bytes)||hex(await crypto.subtle.digest('SHA-256',bytes))!==(part.downloadSha256||part.sha256))throw Error('An engine file failed its integrity check. Reload and try again.');
-   try{await cache?.put(part.url,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}}));}catch{}
+   try{await cache?.put(url,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}}));}catch{}
   }
   if(part.encoding==='gzip')bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   if(bytes.length!==part.bytes||hex(await crypto.subtle.digest('SHA-256',bytes))!==part.sha256)throw Error('An engine file failed to decompress correctly. Reload and try again.');
@@ -33,10 +35,10 @@ async function initialize(backend,progress){
  if(backend!=='wasm'&&backend!=='fast'&&navigator.gpu){const adapter=await navigator.gpu.requestAdapter().catch(()=>null);gpu=!!adapter?.features.has('shader-f16');}
  const runtime=gpu?'gpu':'cpu';const model=backend==='fast'?'fast':gpu?'detailGpu':'detailCpu';
  attemptedRuntime=runtime;
- const ort=await import('/runtime/'+runtime+'.js');
+ const ort=await import(assetURL('./runtime/'+runtime+'.js'));
  ort.env.logLevel='error';
  ort.env.wasm.numThreads=gpu?1:crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;
- ort.env.wasm.wasmPaths={mjs:new URL(files.runtimes[runtime].module,location.origin).href};
+ ort.env.wasm.wasmPaths={mjs:assetURL(files.runtimes[runtime].module)};
  ort.env.wasm.wasmBinary=await loadAsset(files.runtimes[runtime],percent=>progress('Preparing background removal '+Math.round(percent*.2)+'%'));
  const bytes=await loadAsset(files.models[model],percent=>progress('Preparing background removal '+Math.round(20+percent*.8)+'%'));
  progress('Preparing background removal');
