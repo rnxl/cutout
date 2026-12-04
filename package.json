@@ -1,0 +1,32 @@
+{
+  "name": "cutout",
+  "version": "1.0.0",
+  "description": "Static, on-device background removal",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "preview": "node tools/serve.mjs",
+    "test": "node --test web/*.test.mjs",
+    "test:static": "node --test tools/static.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rnxl/cutout.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/rnxl/cutout/issues"
+  },
+  "homepage": "https://github.com/rnxl/cutout#readme",
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.1"
+  },
+  "private": true
+}

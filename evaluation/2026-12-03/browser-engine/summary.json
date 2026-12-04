@@ -1,0 +1,142 @@
+{
+  "automatic": {
+    "all": {
+      "n": 27,
+      "browser_mae": 0.024516660159591724,
+      "browser_edge": 0.0829918772948009,
+      "fast_mae": 0.0798361422838988,
+      "fast_edge": 0.1605066273499418,
+      "old_detail_mae": 0.023829569971119915,
+      "old_detail_edge": 0.08065257559495943
+    },
+    "development": {
+      "n": 18,
+      "browser_mae": 0.015207933016224869,
+      "browser_edge": 0.06585054834269816,
+      "fast_mae": 0.06326681127150853,
+      "fast_edge": 0.1544616897073057,
+      "old_detail_mae": 0.014613755267216928,
+      "old_detail_edge": 0.06432108229233159
+    },
+    "validation": {
+      "n": 9,
+      "browser_mae": 0.043134114446325436,
+      "browser_edge": 0.1172745351990064,
+      "fast_mae": 0.11297480430867937,
+      "fast_edge": 0.17259650263521406,
+      "old_detail_mae": 0.04226119937892589,
+      "old_detail_edge": 0.11331556220021513
+    },
+    "wins_vs_fast": {
+      "mae": 25,
+      "edge": 25
+    },
+    "removebg_historical": {
+      "n": 3,
+      "paired_mae": 0.007966206564257542,
+      "paired_edge": 0.03738952738543352,
+      "removebg_mae": 0.007377031957730651,
+      "removebg_edge": 0.0385614720483621,
+      "wins_mae": 1,
+      "wins_edge": 1
+    },
+    "cold_total_ms": 15566.355000000447,
+    "warm_total_median_ms": 8382.189999999478
+  },
+  "cpu_fallback": {
+    "all": {
+      "n": 27,
+      "browser_mae": 0.04684471508867487,
+      "browser_edge": 0.1182104558856399,
+      "fast_mae": 0.0798361422838988,
+      "fast_edge": 0.1605066273499418,
+      "old_detail_mae": 0.023829569971119915,
+      "old_detail_edge": 0.08065257559495943
+    },
+    "development": {
+      "n": 18,
+      "browser_mae": 0.018682062483599618,
+      "browser_edge": 0.08334721459282769,
+      "fast_mae": 0.06326681127150853,
+      "fast_edge": 0.1544616897073057,
+      "old_detail_mae": 0.014613755267216928,
+      "old_detail_edge": 0.06432108229233159
+    },
+    "validation": {
+      "n": 9,
+      "browser_mae": 0.10317002029882537,
+      "browser_edge": 0.1879369384712643,
+      "fast_mae": 0.11297480430867937,
+      "fast_edge": 0.17259650263521406,
+      "old_detail_mae": 0.04226119937892589,
+      "old_detail_edge": 0.11331556220021513
+    },
+    "wins_vs_fast": {
+      "mae": 22,
+      "edge": 23
+    },
+    "removebg_historical": {
+      "n": 3,
+      "paired_mae": 0.010323923934871951,
+      "paired_edge": 0.05128657134870688,
+      "removebg_mae": 0.007377031957730651,
+      "removebg_edge": 0.0385614720483621,
+      "wins_mae": 0,
+      "wins_edge": 1
+    },
+    "cold_total_ms": 13485.464999999851,
+    "warm_total_median_ms": 4580.282499998808
+  },
+  "matched_warm_timing": {
+    "browser_median_ms": 7492.820000000298,
+    "python_fast_median_ms": 543.2757500002481,
+    "python_detail_median_ms": 10999.934649998977,
+    "high_quality_speedup": 1.4680633793416282,
+    "browser_samples": 3,
+    "python_samples_per_model": 6
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "crossOriginIsolated": true,
+    "hardwareConcurrency": 8,
+    "adapter": {
+      "vendor": "intel",
+      "architecture": "gen-12lp"
+    }
+  },
+  "workflow": {
+    "onlySameOriginGET": true,
+    "actualBrowserInference": true,
+    "uploadAxe": [],
+    "resultAxe": [],
+    "copyPngMatchesDownload": true,
+    "copyDeniedFallback": true,
+    "clipboard": "mocked read/write; OS clipboard untouched",
+    "backCancels": true,
+    "backMs": 38,
+    "addChooserAndPaste": true,
+    "transparentImageSkipsModels": true,
+    "mobileWidths": [
+      390,
+      320
+    ],
+    "noOverflow": true,
+    "errors": [],
+    "download": {
+      "bytes": 838078,
+      "sha256": "4b6a264523b6436ba4ec4a90fa3c967b4f50fc132c8ee47a683a84f7ecad6a42"
+    }
+  },
+  "first_engine_transfer_bytes": {
+    "gpu": 93404903,
+    "cpu": 168469905
+  },
+  "current_removebg_observation": {
+    "date": "2026-12-03",
+    "evidence_id": "ev_86ede9fc303d0a6f09a84e669fb34c26e7d50979800f84062fecf5b335a68606",
+    "outcome": "/upload redirected to Canva image-upload with remove_bg_sunsetting query; destination displayed an error page",
+    "fresh_exports": 0,
+    "fresh_latency_comparison": false
+  },
+  "cloudflare_deployed": false
+}

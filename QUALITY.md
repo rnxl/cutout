@@ -1,31 +1,29 @@
-# Verification
+# Current engine verification
 
-The current interface was simplified again on 3 December 2026 at the user's
-request. How it works, Help, examples, inspection tools and the options sidebar
-were removed from the app. It now exposes back, add/paste, Copy image and
-Download PNG. The earlier design review describes a superseded interface and
-is not a score for this version.
+The current app runs background removal entirely in a browser worker and builds
+as a static Cloudflare Pages site. Image requests do not reach a removal API.
+The upload, back, add/paste, copy and download interface remains simple.
 
-All **37 Python tests pass** after the interface and hosted-copy changes.
-Desktop and phone browser workflows exercised actual API processing and PNG
-download, file selection, page-wide drop, add another, paste another, back reset,
-cancelled processing, invalid/oversized/multiple-file recovery and reduced motion.
-Both 390px and 320px phone widths have no horizontal overflow. Upload and result
-states have zero axe violations and zero incomplete contrast checks. Browser
-page errors are empty.
+On all 27 benchmark photos, actual automatic browser exports reduced whole-image
+alpha error **69.3%** and boundary error **48.3%** against the former Fast default,
+winning **25/27** images on each metric. Whole-image MAE is **0.024517**, versus
+0.079836 for Fast and 0.023830 for the retained Python Fine detail engine.
 
-Copy image passes the actual engine PNG blob to a native ClipboardItem. A mocked
-browser clipboard write captured bytes identical to the downloaded PNG. Success,
-denied permission and unavailable API paths passed. Paste used a ClipboardItem
-read fixture and synthetic keyboard ClipboardEvent. The OS clipboard was left
-untouched; these fixtures do not establish a native OS paste round trip.
+The matched warm three-image browser median was **7.49 s**, versus
+**11.00 s** for the prior CPU Fine detail path: **1.47×** throughput.
+The former compact Fast path remains faster at **0.54 s** with its higher
+measured error. First-visit asset download and preparation are separate costs.
 
-The actual sample download is 1280 × 856 RGBA with transparent and opaque pixels,
-751,517 bytes. No model or inference changes were made in this interface pass.
-The hosting archive retains the prepared Flask/Waitress CPU entrypoint; Docker
-and public HTTPS deployment remain unverified.
+The remove.bg comparison uses only three previously verified previews. The new
+output wins one and loses two; current superiority and latency are unproven.
+The fresh uploader visit redirected to a Canva error page.
 
-See the [current functional report](evaluation/2026-12-03/simple-flow.md) and the
-[historical independent review](evaluation/2026-12-03/rebrand-review.md).
-The current interface has not been given a fresh visual jury score; no all-8
-claim is made for it.
+Nine matting/recovery tests, four static-integrity tests and 37 retained Python
+tests passed. Real static browser workflows cover desktop/phone layouts,
+processing, copy/download, cancellation and paste. Clipboard uses fixtures;
+physical devices, a native clipboard round trip and public deployment are
+unverified. No current visual jury score or all-8 claim is made for this version.
+
+See the [full report and per-image CSVs](evaluation/2026-12-03/browser-engine/report.md)
+and [Cloudflare deployment settings](HOSTING.md). The CLI is not authenticated,
+so the prepared static app has not been deployed to a public Cloudflare URL.

@@ -19,9 +19,9 @@ on the photograph. IBM Plex Sans is self-hosted. Rounded controls share visible
 keyboard focus. Phones keep the same actions and omit the wordmark on the result
 screen to leave room for the back arrow and add/paste control.
 
-Back cancels the current request, revokes image URLs, clears copy feedback and
-returns focus to Upload image. New images automatically use Fast with refinement.
-The engine's other options remain accessible through the API. A short spinner
+Back cancels active worker processing, revokes image URLs, clears copy feedback
+and returns focus to Upload image. Images are processed locally by the browser worker. Engine preparation and
+processing share one small progress message; backend selection adds no controls. A short spinner
 indicates processing; reduced motion disables its animation. No scrolling or
 transition libraries load in the current app.
 
@@ -30,8 +30,9 @@ inside the click activation, confirms success and recovers from denied or
 unsupported clipboard access with an inline download instruction. Copy results
 from an earlier image cannot update a replacement image's feedback.
 
-The loopback app states that it runs on this computer. Hosted mode states the
-server-processing privacy policy. No public service or public origin is claimed.
+The app states that images stay on the device, including when served from
+Cloudflare Pages. Only static engine assets are downloaded. No public service
+or public origin is claimed.
 
 The retained guide and historical proof assets credit Evan-Amos's
 Orange-Fruit-Pieces, CC BY-SA 3.0. They are not navigation or content in the

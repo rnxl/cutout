@@ -51,7 +51,7 @@ class HostedServerTests(unittest.TestCase):
         self.assertEqual(int(response.headers["Content-Length"]), len(response.data))
         html = gzip.decompress(response.data)
         self.assertIn(b'canonical" href="https://cutout.example.test/"', html)
-        self.assertIn(b"Processed on this server", html)
+        self.assertIn(b"Images stay on your device", html)
         identity = self.client.get("/", base_url=ORIGIN, headers={"Accept-Encoding": "gzip;q=0, *;q=1"})
         self.assertNotIn("Content-Encoding", identity.headers)
         self.assertEqual(identity.data, html)
@@ -201,13 +201,16 @@ class HostedServerTests(unittest.TestCase):
         self.assertEqual(missing.get("/healthz", base_url=ORIGIN).status_code, 503)
 
     def test_hosted_copy_and_optional_detail(self):
-        for path in ("/", "/guide.html", "/missing"):
+        # The current frontend performs inference in the browser. The retained
+        # guide and legacy API still describe Python server processing.
+        self.assertIn(b"Images stay on your device", self.client.get("/", base_url=ORIGIN).data)
+        for path in ("/guide.html", "/missing"):
             text = self.client.get(path, base_url=ORIGIN).get_data(as_text=True)
             self.assertIn("Processed on this server", text)
             self.assertNotIn("Runs on your computer", text)
             self.assertNotIn("background locally", text)
             self.assertNotIn("local background removal", text)
-        for path in ("/", "/guide.html"):
+        for path in ("/guide.html",):
             text = self.client.get(path, base_url=ORIGIN).get_data(as_text=True)
             self.assertIn("uploaded to this server", text)
             self.assertIn("processing in memory", text)

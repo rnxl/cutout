@@ -1,3 +1,4 @@
+import {removeBackground} from "/engine-client.js";
 "use strict";
 const get = id => document.getElementById(id);
 const picker = get("file-picker");
@@ -38,6 +39,7 @@ function clearResult() {
 function setBusy(busy) {
   get("preview").setAttribute("aria-busy", String(busy));
   get("busy").hidden = !busy;
+  if(!busy) get("busy-label").textContent = "Removing background";
   updateActions();
 }
 function reset() {
@@ -113,15 +115,6 @@ async function selectFile(file) {
     if (url) URL.revokeObjectURL(url);
   }
 }
-function waitForSlot(signal) {
-  return new Promise((resolve,reject) => {
-    signal.throwIfAborted();
-    const done = () => { signal.removeEventListener("abort",cancel); resolve(); };
-    const timer = setTimeout(done,650);
-    const cancel = () => { clearTimeout(timer); reject(signal.reason); };
-    signal.addEventListener("abort",cancel,{once:true});
-  });
-}
 async function processImage(ticket = selection) {
   if (!currentFile || controller) return;
   const source = currentFile;
@@ -132,18 +125,10 @@ async function processImage(ticket = selection) {
   setBusy(true);
   let url;
   try {
-    let response;
-    for (let attempt = 0; ; attempt++) {
-      response = await fetch("/api/cutout",{method:"POST",headers:{"Content-Type":source.type},body:source.file,signal:active.signal});
-      if (response.status !== 429 || attempt >= 3) break;
-      await response.body?.cancel();
-      await waitForSlot(active.signal);
-    }
-    if (!response.ok) {
-      const details = await response.json().catch(() => null);
-      throw new Error(details?.error || "Background removal failed. Try again.");
-    }
-    const blob = await response.blob();
+    const {blob} = await removeBackground(source.file, {
+      signal:active.signal,
+      onProgress:text => { if(controller === active) get("busy-label").textContent = text; },
+    });
     if (blob.type !== "image/png") throw new Error("The result could not be opened. Try again.");
     url = URL.createObjectURL(blob);
     const image = await imageAt(url);
@@ -160,7 +145,7 @@ async function processImage(ticket = selection) {
     get("page-title").textContent = "Background removed";
   } catch (error) {
     if (ticket !== selection || controller !== active) return;
-    message(error instanceof TypeError ? "The server could not be reached. Try again." : error.message,true);
+    message(error.message || "Background removal failed. Try again.",true);
     get("retry").hidden = false;
   } finally {
     if (url) URL.revokeObjectURL(url);

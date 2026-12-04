@@ -12,7 +12,7 @@
   <title>Cutout | Remove image backgrounds</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/app.css">
-  <script src="/studio.js" defer></script>
+  <script type="module" src="/studio.js"></script>
 </head>
 <body data-screen="upload">
   <a class="skip-link" href="#workspace">Skip to image</a>
@@ -33,7 +33,7 @@
       <p class="drop-hint">or drop a file anywhere</p>
       <button class="text-button" id="paste-image" type="button">Paste image</button>
       <p class="file-limits">PNG, JPG, WebP · Up to 20 MiB and 16 MP</p>
-      <p class="privacy-note">Runs on your computer</p>
+      <p class="privacy-note">Images stay on your device</p>
       <div id="upload-feedback"></div>
       <noscript><p>Enable JavaScript to remove an image background.</p></noscript>
     </section>
@@ -41,7 +41,7 @@
       <div class="preview" id="preview" aria-busy="false">
         <img id="original" alt="Original uploaded image" hidden>
         <img id="result" alt="Your image with the background removed" hidden>
-        <div class="busy" id="busy" hidden><span class="spinner" aria-hidden="true"></span><span>Removing background</span></div>
+        <div class="busy" id="busy" hidden><span class="spinner" aria-hidden="true"></span><span id="busy-label">Removing background</span></div>
       </div>
       <div class="result-actions">
         <button class="secondary-button" id="copy-image" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span id="copy-label">Copy image</span></button>
